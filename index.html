@@ -856,9 +856,9 @@ function artFlash(key, x, y, size, rot, amount) {
 // Everything that emits light registers one here. They are drawn additively into a
 // third-size buffer and composited back over the world, which is what lets a tracer
 // spill its colour onto the hull it flies past and onto the ground below.
-const GLOW = { c: null, g: null, w: 0, h: 0, scale: 3, on: true };
+const GLOW = { c: null, g: null, w: 0, h: 0, scale: 4, on: true };
 let lights = [];
-const LIGHT_CAP = 420;
+const LIGHT_CAP = 280;
 let noLight = false;
 
 function initGlow() {
@@ -4827,7 +4827,21 @@ function render() {
   }
 }
 
+const Perf = {
+  win: [], i: 0, cool: 0,
+  sample(ms) {
+    this.win[this.i++ % 45] = ms;
+    if (this.win.length < 45 || this.i % 45) return;
+    const sorted = this.win.slice().sort((a, b) => a - b);
+    const med = sorted[22];
+    if (this.cool > 0) { this.cool--; return; }
+    if (GLOW.on && med > 24) { GLOW.on = false; this.cool = 4; }
+    else if (!GLOW.on && med < 13) { GLOW.on = true; this.cool = 4; }
+  },
+};
+
 function frame(now) {
+  const frameStart = now;
   let dt = (now - lastFrame) / 1000;
   lastFrame = now;
   if (!(dt > 0)) dt = 0;
@@ -4853,6 +4867,7 @@ function frame(now) {
   render();
   UI.prevButtons = UI.buttons;
   Input.endFrame();
+  Perf.sample(performance.now() - frameStart);
   requestAnimationFrame(frame);
 }
 
