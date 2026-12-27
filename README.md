@@ -226,6 +226,28 @@ After wave 20 the bosses come round again, each one tougher than the last: Warde
 
 ---
 
+## Light and tracers
+
+Every shot on screen is a light. Player fire, enemy fire, muzzle flashes, engine
+nozzles, boss cores and explosions all register a position, a radius and a colour;
+they are drawn additively into a buffer a quarter the size of the playfield and
+composited back over the world. That is what makes a tracer spill its colour onto
+the hull it passes and onto the ground below, and what gives a boss core its halo.
+
+Shots also keep a short history of where they have been, drawn as a streak that
+tapers and fades toward the tail — long and hot for Vulcan and Plasma, a thin
+green thread for Hornet, a wide one for Flak and Ripper. Enemy bullets get the
+same treatment in their own colour, so a dense pattern reads as light in motion
+rather than a field of dots.
+
+The cost is a few milliseconds in the worst case, which is nothing on a desktop
+and not nothing on an old phone, so the game measures its own frame time over a
+45-frame median and switches the bloom off if it is losing the budget, back on
+when it isn't. Nothing else changes when it does: the sprites, the streaks and
+every glow sprite the game already had stay exactly as they are.
+
+---
+
 ## Scoring
 
 | Enemy | Points |
@@ -326,7 +348,11 @@ A cycling token's lifetime is `POD_LAPS × (number of types) × POD_CYCLE` secon
 
 ## Built with
 
-Plain JavaScript and a 480×720 canvas, scaled to fit the window and sharpened for high-density screens. Ships, enemies and bosses are drawn as vector paths rather than sprites, and the four ground regions are generated once into seamless tiles. Headings and the HUD use a 5×7 dot-matrix typeface drawn in code; the flight manual's body text uses the system's Georgia or Times. Everything, including game, art and music, lives in `index.html`, so the page works offline and nothing can 404.
+Plain JavaScript and a 480×720 canvas, scaled to fit the window and sharpened for high-density screens. The four ground regions are generated once into seamless tiles. Headings and the HUD use a 5×7 dot-matrix typeface drawn in code; the flight manual's body text uses the system's Georgia or Times. Everything, including game, art and music, lives in `index.html`, so the page works offline and nothing can 404.
+
+The seventeen aircraft — five player airframes, eight enemies and four bosses — are rendered images rather than vector paths. Each was generated top-down with Qwen-Image on a black field, keyed to transparency by luminance with a flood fill from the border so dark armour stays opaque, trimmed, posterised and embedded as a data URI. They total about 360 KB, which is most of the file's weight. Every vector ship is still in the source and still drawn: a sprite that fails to decode falls back to it silently, so the game never waits on an image and never shows a hole.
+
+The animated parts stayed vector and are drawn over the top — a tank's turret and a gunship's cannons still track you, Hydra's necks still reach, Seraph's halo still turns.
 
 The script inside `index.html` is laid out top to bottom in labelled sections:
 
@@ -336,6 +362,7 @@ The script inside `index.html` is laid out top to bottom in labelled sections:
 | Maths, Canvas and scaling, Input | Helpers, window fitting, keyboard and pointer handling |
 | Sound, Music | Synthesised effects and the step-sequenced soundtrack |
 | Dot-matrix type, Sprites, Vector ships | Text rendering, bullet and glow sprites, the five player ships |
+| AI art, Light and bloom | The embedded aircraft images, and the lighting pass below |
 | Ground | The four scrolling regions and clouds |
 | World state, Particles, Player, Weapons, Wingmen, Enemies, Pods, Bomb, Collisions | Gameplay |
 | Enemy art, Bosses, Boss art | Enemy drawing, boss attack patterns and boss drawing |
