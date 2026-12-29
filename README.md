@@ -348,11 +348,13 @@ A cycling token's lifetime is `POD_LAPS × (number of types) × POD_CYCLE` secon
 
 ## Built with
 
-Plain JavaScript and a 480×720 canvas, scaled to fit the window and sharpened for high-density screens. The four ground regions are generated once into seamless tiles. Headings and the HUD use a 5×7 dot-matrix typeface drawn in code; the flight manual's body text uses the system's Georgia or Times. Everything, including game, art and music, lives in `index.html`, so the page works offline and nothing can 404.
+Plain JavaScript and a 480×720 canvas, scaled to fit the window and sharpened for high-density screens. Headings and the HUD use a 5×7 dot-matrix typeface drawn in code; the flight manual's body text uses the system's Georgia or Times. Everything, including game, art and music, lives in `index.html`, so the page works offline and nothing can 404.
 
 The seventeen aircraft — five player airframes, eight enemies and four bosses — are rendered images rather than vector paths. Each was generated top-down with Qwen-Image on a black field, keyed to transparency by luminance with a flood fill from the border so dark armour stays opaque, trimmed, posterised and embedded as a data URI. They total about 360 KB, which is most of the file's weight. Every vector ship is still in the source and still drawn: a sprite that fails to decode falls back to it silently, so the game never waits on an image and never shows a hole.
 
 The animated parts stayed vector and are drawn over the top — a tank's turret and a gunship's cannons still track you, Hydra's necks still reach, Seraph's halo still turns.
+
+The four regions are aerial photographs, generated the same way: a coastline, a steelworks, a dune sea and a city at night, each looking straight down. A tile has to scroll forever, so the top band of each is cross-faded into the bottom band and the duplicated tail dropped — the last row then meets the first row cleanly and the loop has no seam. They are graded down toward dusk so the aircraft read against them, and come to ~210 KB. The procedural tile generator is still in the source and still runs if a photograph fails to decode.
 
 The script inside `index.html` is laid out top to bottom in labelled sections:
 
